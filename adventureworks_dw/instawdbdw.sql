@@ -1,0 +1,3 @@
+-- Content will be overwritten by read_url_content result if I could pipe it, but I must read first. 
+-- Actually I will use read_url_content to get the text, then write_to_file. 
+-- Wait, I can't pipe. I have to do it in two steps.

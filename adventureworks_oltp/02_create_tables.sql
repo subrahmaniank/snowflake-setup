@@ -1,0 +1,734 @@
+-- 02_create_tables.sql
+-- Purpose: Create Tables for AdventureWorks OLTP
+-- Converted from T-SQL to Snowflake SQL
+
+USE DATABASE ADVENTUREWORKS_OLTP;
+
+-- =============================================
+-- DBO Schema Tables
+-- =============================================
+
+CREATE OR REPLACE TABLE PUBLIC.DatabaseLog (
+    DatabaseLogID NUMBER(38,0) NOT NULL,
+    PostTime TIMESTAMP NOT NULL,
+    DatabaseUser VARCHAR(128) NOT NULL,
+    Event VARCHAR(128) NOT NULL,
+    Schema VARCHAR(128),
+    Object VARCHAR(128),
+    TSQL VARCHAR,
+    XmlEvent VARCHAR NOT NULL  -- XML stored as VARCHAR
+);
+
+CREATE OR REPLACE TABLE PUBLIC.ErrorLog (
+    ErrorLogID NUMBER(38,0) NOT NULL,
+    ErrorTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    UserName VARCHAR(128) NOT NULL,
+    ErrorNumber NUMBER(38,0) NOT NULL,
+    ErrorSeverity NUMBER(38,0),
+    ErrorState NUMBER(38,0),
+    ErrorProcedure VARCHAR(126),
+    ErrorLine NUMBER(38,0),
+    ErrorMessage VARCHAR(4000) NOT NULL
+);
+
+CREATE OR REPLACE TABLE PUBLIC.AWBuildVersion (
+    SystemInformationID NUMBER(38,0) NOT NULL,
+    DatabaseVersion VARCHAR(25) NOT NULL,
+    VersionDate TIMESTAMP NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- =============================================
+-- Person Schema Tables
+-- =============================================
+USE SCHEMA PERSON;
+
+CREATE OR REPLACE TABLE PERSON.Address (
+    AddressID NUMBER(38,0) NOT NULL,
+    AddressLine1 VARCHAR(60) NOT NULL,
+    AddressLine2 VARCHAR(60),
+    City VARCHAR(30) NOT NULL,
+    StateProvinceID NUMBER(38,0) NOT NULL,
+    PostalCode VARCHAR(15) NOT NULL,
+    SpatialLocation VARCHAR,  -- GEOGRAPHY type stored as text/variant
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.AddressType (
+    AddressTypeID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.BusinessEntity (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.BusinessEntityAddress (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    AddressID NUMBER(38,0) NOT NULL,
+    AddressTypeID NUMBER(38,0) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.BusinessEntityContact (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    PersonID NUMBER(38,0) NOT NULL,
+    ContactTypeID NUMBER(38,0) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.ContactType (
+    ContactTypeID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.CountryRegion (
+    CountryRegionCode VARCHAR(3) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.EmailAddress (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    EmailAddressID NUMBER(38,0) NOT NULL,
+    EmailAddress VARCHAR(50),
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.Password (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    PasswordHash VARCHAR(128) NOT NULL,
+    PasswordSalt VARCHAR(10) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.Person (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    PersonType CHAR(2) NOT NULL,
+    NameStyle BOOLEAN NOT NULL DEFAULT FALSE,
+    Title VARCHAR(8),
+    FirstName VARCHAR(50) NOT NULL,
+    MiddleName VARCHAR(50),
+    LastName VARCHAR(50) NOT NULL,
+    Suffix VARCHAR(10),
+    EmailPromotion NUMBER(38,0) NOT NULL DEFAULT 0,
+    AdditionalContactInfo VARCHAR,  -- XML stored as VARCHAR
+    Demographics VARCHAR,  -- XML stored as VARCHAR
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.PersonPhone (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    PhoneNumber VARCHAR(25) NOT NULL,
+    PhoneNumberTypeID NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.PhoneNumberType (
+    PhoneNumberTypeID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PERSON.StateProvince (
+    StateProvinceID NUMBER(38,0) NOT NULL,
+    StateProvinceCode CHAR(3) NOT NULL,
+    CountryRegionCode VARCHAR(3) NOT NULL,
+    IsOnlyStateProvinceFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    Name VARCHAR(50) NOT NULL,
+    TerritoryID NUMBER(38,0) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- =============================================
+-- HumanResources Schema Tables
+-- =============================================
+USE SCHEMA HUMANRESOURCES;
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.Department (
+    DepartmentID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    GroupName VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.Employee (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    NationalIDNumber VARCHAR(15) NOT NULL,
+    LoginID VARCHAR(256) NOT NULL,
+    OrganizationNode VARCHAR,  -- hierarchyid stored as string
+    OrganizationLevel NUMBER(38,0),
+    JobTitle VARCHAR(50) NOT NULL,
+    BirthDate DATE NOT NULL,
+    MaritalStatus CHAR(1) NOT NULL,
+    Gender CHAR(1) NOT NULL,
+    HireDate DATE NOT NULL,
+    SalariedFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    VacationHours NUMBER(38,0) NOT NULL DEFAULT 0,
+    SickLeaveHours NUMBER(38,0) NOT NULL DEFAULT 0,
+    CurrentFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.EmployeeDepartmentHistory (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    DepartmentID NUMBER(38,0) NOT NULL,
+    ShiftID NUMBER(38,0) NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.EmployeePayHistory (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    RateChangeDate TIMESTAMP NOT NULL,
+    Rate NUMBER(19,4) NOT NULL,
+    PayFrequency NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.JobCandidate (
+    JobCandidateID NUMBER(38,0) NOT NULL,
+    BusinessEntityID NUMBER(38,0),
+    Resume VARCHAR,  -- XML stored as VARCHAR
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE HUMANRESOURCES.Shift (
+    ShiftID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    StartTime TIME NOT NULL,
+    EndTime TIME NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- =============================================
+-- Production Schema Tables
+-- =============================================
+USE SCHEMA PRODUCTION;
+
+CREATE OR REPLACE TABLE PRODUCTION.BillOfMaterials (
+    BillOfMaterialsID NUMBER(38,0) NOT NULL,
+    ProductAssemblyID NUMBER(38,0),
+    ComponentID NUMBER(38,0) NOT NULL,
+    StartDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    EndDate TIMESTAMP,
+    UnitMeasureCode CHAR(3) NOT NULL,
+    BOMLevel NUMBER(38,0) NOT NULL,
+    PerAssemblyQty NUMBER(8,2) NOT NULL DEFAULT 1.00,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.Culture (
+    CultureID CHAR(6) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.Document (
+    DocumentNode VARCHAR NOT NULL,  -- hierarchyid stored as string
+    DocumentLevel NUMBER(38,0),
+    Title VARCHAR(50) NOT NULL,
+    Owner NUMBER(38,0) NOT NULL,
+    FolderFlag BOOLEAN NOT NULL DEFAULT FALSE,
+    FileName VARCHAR(400) NOT NULL,
+    FileExtension VARCHAR(8) NOT NULL,
+    Revision CHAR(5) NOT NULL,
+    ChangeNumber NUMBER(38,0) NOT NULL DEFAULT 0,
+    Status NUMBER(38,0) NOT NULL,
+    DocumentSummary VARCHAR,
+    Document BINARY,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.Illustration (
+    IllustrationID NUMBER(38,0) NOT NULL,
+    Diagram VARCHAR,  -- XML stored as VARCHAR
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.Location (
+    LocationID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    CostRate NUMBER(10,4) NOT NULL DEFAULT 0.00,
+    Availability NUMBER(8,2) NOT NULL DEFAULT 0.00,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.Product (
+    ProductID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ProductNumber VARCHAR(25) NOT NULL,
+    MakeFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    FinishedGoodsFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    Color VARCHAR(15),
+    SafetyStockLevel NUMBER(38,0) NOT NULL,
+    ReorderPoint NUMBER(38,0) NOT NULL,
+    StandardCost NUMBER(19,4) NOT NULL,
+    ListPrice NUMBER(19,4) NOT NULL,
+    Size VARCHAR(5),
+    SizeUnitMeasureCode CHAR(3),
+    WeightUnitMeasureCode CHAR(3),
+    Weight NUMBER(8,2),
+    DaysToManufacture NUMBER(38,0) NOT NULL,
+    ProductLine CHAR(2),
+    Class CHAR(2),
+    Style CHAR(2),
+    ProductSubcategoryID NUMBER(38,0),
+    ProductModelID NUMBER(38,0),
+    SellStartDate TIMESTAMP NOT NULL,
+    SellEndDate TIMESTAMP,
+    DiscontinuedDate TIMESTAMP,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductCategory (
+    ProductCategoryID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductCostHistory (
+    ProductID NUMBER(38,0) NOT NULL,
+    StartDate TIMESTAMP NOT NULL,
+    EndDate TIMESTAMP,
+    StandardCost NUMBER(19,4) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductDescription (
+    ProductDescriptionID NUMBER(38,0) NOT NULL,
+    Description VARCHAR(400) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductDocument (
+    ProductID NUMBER(38,0) NOT NULL,
+    DocumentNode VARCHAR NOT NULL,  -- hierarchyid stored as string
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductInventory (
+    ProductID NUMBER(38,0) NOT NULL,
+    LocationID NUMBER(38,0) NOT NULL,
+    Shelf VARCHAR(10) NOT NULL,
+    Bin NUMBER(38,0) NOT NULL,
+    Quantity NUMBER(38,0) NOT NULL DEFAULT 0,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductListPriceHistory (
+    ProductID NUMBER(38,0) NOT NULL,
+    StartDate TIMESTAMP NOT NULL,
+    EndDate TIMESTAMP,
+    ListPrice NUMBER(19,4) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductModel (
+    ProductModelID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    CatalogDescription VARCHAR,  -- XML stored as VARCHAR
+    Instructions VARCHAR,  -- XML stored as VARCHAR
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductModelIllustration (
+    ProductModelID NUMBER(38,0) NOT NULL,
+    IllustrationID NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductModelProductDescriptionCulture (
+    ProductModelID NUMBER(38,0) NOT NULL,
+    ProductDescriptionID NUMBER(38,0) NOT NULL,
+    CultureID CHAR(6) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductPhoto (
+    ProductPhotoID NUMBER(38,0) NOT NULL,
+    ThumbNailPhoto BINARY,
+    ThumbnailPhotoFileName VARCHAR(50),
+    LargePhoto BINARY,
+    LargePhotoFileName VARCHAR(50),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductProductPhoto (
+    ProductID NUMBER(38,0) NOT NULL,
+    ProductPhotoID NUMBER(38,0) NOT NULL,
+    PrimaryFlag BOOLEAN NOT NULL DEFAULT FALSE,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductReview (
+    ProductReviewID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    ReviewerName VARCHAR(50) NOT NULL,
+    ReviewDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    EmailAddress VARCHAR(50) NOT NULL,
+    Rating NUMBER(38,0) NOT NULL,
+    Comments VARCHAR(3850),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ProductSubcategory (
+    ProductSubcategoryID NUMBER(38,0) NOT NULL,
+    ProductCategoryID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.ScrapReason (
+    ScrapReasonID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.TransactionHistory (
+    TransactionID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    ReferenceOrderID NUMBER(38,0) NOT NULL,
+    ReferenceOrderLineID NUMBER(38,0) NOT NULL DEFAULT 0,
+    TransactionDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    TransactionType CHAR(1) NOT NULL,
+    Quantity NUMBER(38,0) NOT NULL,
+    ActualCost NUMBER(19,4) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.TransactionHistoryArchive (
+    TransactionID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    ReferenceOrderID NUMBER(38,0) NOT NULL,
+    ReferenceOrderLineID NUMBER(38,0) NOT NULL DEFAULT 0,
+    TransactionDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    TransactionType CHAR(1) NOT NULL,
+    Quantity NUMBER(38,0) NOT NULL,
+    ActualCost NUMBER(19,4) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.UnitMeasure (
+    UnitMeasureCode CHAR(3) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.WorkOrder (
+    WorkOrderID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    OrderQty NUMBER(38,0) NOT NULL,
+    StockedQty NUMBER(38,0),
+    ScrappedQty NUMBER(38,0) NOT NULL,
+    StartDate TIMESTAMP NOT NULL,
+    EndDate TIMESTAMP,
+    DueDate TIMESTAMP NOT NULL,
+    ScrapReasonID NUMBER(38,0),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PRODUCTION.WorkOrderRouting (
+    WorkOrderID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    OperationSequence NUMBER(38,0) NOT NULL,
+    LocationID NUMBER(38,0) NOT NULL,
+    ScheduledStartDate TIMESTAMP NOT NULL,
+    ScheduledEndDate TIMESTAMP NOT NULL,
+    ActualStartDate TIMESTAMP,
+    ActualEndDate TIMESTAMP,
+    ActualResourceHrs NUMBER(9,4),
+    PlannedCost NUMBER(19,4) NOT NULL,
+    ActualCost NUMBER(19,4),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- =============================================
+-- Purchasing Schema Tables
+-- =============================================
+USE SCHEMA PURCHASING;
+
+CREATE OR REPLACE TABLE PURCHASING.ProductVendor (
+    ProductID NUMBER(38,0) NOT NULL,
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    AverageLeadTime NUMBER(38,0) NOT NULL,
+    StandardPrice NUMBER(19,4) NOT NULL,
+    LastReceiptCost NUMBER(19,4),
+    LastReceiptDate TIMESTAMP,
+    MinOrderQty NUMBER(38,0) NOT NULL,
+    MaxOrderQty NUMBER(38,0) NOT NULL,
+    OnOrderQty NUMBER(38,0),
+    UnitMeasureCode CHAR(3) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PURCHASING.PurchaseOrderDetail (
+    PurchaseOrderID NUMBER(38,0) NOT NULL,
+    PurchaseOrderDetailID NUMBER(38,0) NOT NULL,
+    DueDate TIMESTAMP NOT NULL,
+    OrderQty NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    UnitPrice NUMBER(19,4) NOT NULL,
+    LineTotal NUMBER(19,4),
+    ReceivedQty NUMBER(8,2) NOT NULL,
+    RejectedQty NUMBER(8,2) NOT NULL,
+    StockedQty NUMBER(8,2),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PURCHASING.PurchaseOrderHeader (
+    PurchaseOrderID NUMBER(38,0) NOT NULL,
+    RevisionNumber NUMBER(38,0) NOT NULL DEFAULT 0,
+    Status NUMBER(38,0) NOT NULL DEFAULT 1,
+    EmployeeID NUMBER(38,0) NOT NULL,
+    VendorID NUMBER(38,0) NOT NULL,
+    ShipMethodID NUMBER(38,0) NOT NULL,
+    OrderDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    ShipDate TIMESTAMP,
+    SubTotal NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    TaxAmt NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    Freight NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    TotalDue NUMBER(19,4),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PURCHASING.ShipMethod (
+    ShipMethodID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ShipBase NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    ShipRate NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE PURCHASING.Vendor (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    AccountNumber VARCHAR(15) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    CreditRating NUMBER(38,0) NOT NULL,
+    PreferredVendorStatus BOOLEAN NOT NULL DEFAULT TRUE,
+    ActiveFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    PurchasingWebServiceURL VARCHAR(1024),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- =============================================
+-- Sales Schema Tables
+-- =============================================
+USE SCHEMA SALES;
+
+CREATE OR REPLACE TABLE SALES.CountryRegionCurrency (
+    CountryRegionCode VARCHAR(3) NOT NULL,
+    CurrencyCode CHAR(3) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.CreditCard (
+    CreditCardID NUMBER(38,0) NOT NULL,
+    CardType VARCHAR(50) NOT NULL,
+    CardNumber VARCHAR(25) NOT NULL,
+    ExpMonth NUMBER(38,0) NOT NULL,
+    ExpYear NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.Currency (
+    CurrencyCode CHAR(3) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.CurrencyRate (
+    CurrencyRateID NUMBER(38,0) NOT NULL,
+    CurrencyRateDate TIMESTAMP NOT NULL,
+    FromCurrencyCode CHAR(3) NOT NULL,
+    ToCurrencyCode CHAR(3) NOT NULL,
+    AverageRate NUMBER(19,4) NOT NULL,
+    EndOfDayRate NUMBER(19,4) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.Customer (
+    CustomerID NUMBER(38,0) NOT NULL,
+    PersonID NUMBER(38,0),
+    StoreID NUMBER(38,0),
+    TerritoryID NUMBER(38,0),
+    AccountNumber VARCHAR(15),
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.PersonCreditCard (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    CreditCardID NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesOrderDetail (
+    SalesOrderID NUMBER(38,0) NOT NULL,
+    SalesOrderDetailID NUMBER(38,0) NOT NULL,
+    CarrierTrackingNumber VARCHAR(25),
+    OrderQty NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    SpecialOfferID NUMBER(38,0) NOT NULL,
+    UnitPrice NUMBER(19,4) NOT NULL,
+    UnitPriceDiscount NUMBER(19,4) NOT NULL DEFAULT 0.0,
+    LineTotal NUMBER(38,6),
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesOrderHeader (
+    SalesOrderID NUMBER(38,0) NOT NULL,
+    RevisionNumber NUMBER(38,0) NOT NULL DEFAULT 0,
+    OrderDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    DueDate TIMESTAMP NOT NULL,
+    ShipDate TIMESTAMP,
+    Status NUMBER(38,0) NOT NULL DEFAULT 1,
+    OnlineOrderFlag BOOLEAN NOT NULL DEFAULT TRUE,
+    SalesOrderNumber VARCHAR(25),
+    PurchaseOrderNumber VARCHAR(25),
+    AccountNumber VARCHAR(15),
+    CustomerID NUMBER(38,0) NOT NULL,
+    SalesPersonID NUMBER(38,0),
+    TerritoryID NUMBER(38,0),
+    BillToAddressID NUMBER(38,0) NOT NULL,
+    ShipToAddressID NUMBER(38,0) NOT NULL,
+    ShipMethodID NUMBER(38,0) NOT NULL,
+    CreditCardID NUMBER(38,0),
+    CreditCardApprovalCode VARCHAR(15),
+    CurrencyRateID NUMBER(38,0),
+    SubTotal NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    TaxAmt NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    Freight NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    TotalDue NUMBER(19,4),
+    Comment VARCHAR(128),
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesOrderHeaderSalesReason (
+    SalesOrderID NUMBER(38,0) NOT NULL,
+    SalesReasonID NUMBER(38,0) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesPerson (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    TerritoryID NUMBER(38,0),
+    SalesQuota NUMBER(19,4),
+    Bonus NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    CommissionPct NUMBER(10,4) NOT NULL DEFAULT 0.00,
+    SalesYTD NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    SalesLastYear NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesPersonQuotaHistory (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    QuotaDate TIMESTAMP NOT NULL,
+    SalesQuota NUMBER(19,4) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesReason (
+    SalesReasonID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    ReasonType VARCHAR(50) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesTaxRate (
+    SalesTaxRateID NUMBER(38,0) NOT NULL,
+    StateProvinceID NUMBER(38,0) NOT NULL,
+    TaxType NUMBER(38,0) NOT NULL,
+    TaxRate NUMBER(10,4) NOT NULL DEFAULT 0.00,
+    Name VARCHAR(50) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesTerritory (
+    TerritoryID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    CountryRegionCode VARCHAR(3) NOT NULL,
+    GroupName VARCHAR(50) NOT NULL,
+    SalesYTD NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    SalesLastYear NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    CostYTD NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    CostLastYear NUMBER(19,4) NOT NULL DEFAULT 0.00,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SalesTerritoryHistory (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    TerritoryID NUMBER(38,0) NOT NULL,
+    StartDate TIMESTAMP NOT NULL,
+    EndDate TIMESTAMP,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.ShoppingCartItem (
+    ShoppingCartItemID NUMBER(38,0) NOT NULL,
+    ShoppingCartID VARCHAR(50) NOT NULL,
+    Quantity NUMBER(38,0) NOT NULL DEFAULT 1,
+    ProductID NUMBER(38,0) NOT NULL,
+    DateCreated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SpecialOffer (
+    SpecialOfferID NUMBER(38,0) NOT NULL,
+    Description VARCHAR(255) NOT NULL,
+    DiscountPct NUMBER(10,4) NOT NULL DEFAULT 0.00,
+    Type VARCHAR(50) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    StartDate TIMESTAMP NOT NULL,
+    EndDate TIMESTAMP NOT NULL,
+    MinQty NUMBER(38,0) NOT NULL DEFAULT 0,
+    MaxQty NUMBER(38,0),
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.SpecialOfferProduct (
+    SpecialOfferID NUMBER(38,0) NOT NULL,
+    ProductID NUMBER(38,0) NOT NULL,
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE SALES.Store (
+    BusinessEntityID NUMBER(38,0) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    SalesPersonID NUMBER(38,0),
+    Demographics VARCHAR,  -- XML stored as VARCHAR
+    rowguid VARCHAR(36) NOT NULL,
+    ModifiedDate TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP()
+);
+

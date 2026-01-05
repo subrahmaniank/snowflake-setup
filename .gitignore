@@ -1,0 +1,71 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Environment and credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets.json
+credentials.json
+snowflake_config.json
+
+# SnowSQL config (may contain credentials)
+.snowsql/
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+temp/
+tmp/
+
+# Python (if any scripts are added)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+
+# Node.js (if any tools are added)
+node_modules/
+npm-debug.log*
+
+# Data files (uncomment if you don't want to track data)
+# */data/*.csv
+
+# Compressed files
+*.gz
+*.zip
+*.tar
+*.tar.gz
+
+# Output files
+output/
+results/
